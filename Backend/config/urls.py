@@ -21,5 +21,10 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/categories/', include('categories.urls')),
     path('api/ebooks/', include('ebook.urls')),  # Change to 'ebooks.urls' if folder is plural
-    path('api/account/', include('account.urls'))
+    path('api/account/', include('account.urls')),
+    path('api/wishlist/', include('wishlist.urls')),
+    path('api/orders/', include('orders.urls')),
+    path('api/payments/', include('payments.urls')),
+    path('api/library/', include('library.urls')),
+    path('api/reviews/', include('reviews.urls')),
 ]
