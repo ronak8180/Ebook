@@ -10,11 +10,14 @@ from rest_framework.permissions import IsAdminUser , IsAuthenticated
 from django.http import FileResponse
 from library.models import Library
 from django.db.models import Q # Q() allows us to search multiple fields using OR (|).
+from .pagination import EbookPagination
+from .serializers import AdminEbookSerializer
+
 
 @api_view(['GET'])
 def get_ebook(request):
 
-    ebooks = Ebook.objects.select_related('catogeory').all()
+    ebooks = Ebook.objects.select_related('catogeory').filter(is_active=True)
 
     search = request.GET.get('search')
 
@@ -44,13 +47,37 @@ def get_ebook(request):
     if ordering in ['price', '-price', '-created_at']:
         ebooks = ebooks.order_by(ordering)
 
-    serializer = EbookSerializer(
+    paginator = EbookPagination()
+    
+    paginated_ebooks = paginator.paginate_queryset(
         ebooks,
+        request
+    )
+
+    serializer = EbookSerializer(
+        paginated_ebooks,
         many=True,
         context={'request': request}
     )
+    
+    return paginator.get_paginated_response(serializer.data)
 
-    return Response(serializer.data)
+
+
+@api_view(['GET'])
+def get_ebook_detail(request, id):
+
+    ebook = get_object_or_404(Ebook, id=id, is_active=True)
+
+    serializer = EbookSerializer(
+        ebook,
+        context={'request': request}
+    )
+
+    return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+
 
 @api_view(['GET'])
 def get_ebook_details(request, id):
@@ -137,3 +164,28 @@ def download_ebook(request,id):
     )
 
 
+@api_view(["PUT","PATCH"])
+@permission_classes([IsAdminUser])
+@parser_classes([MultiPartParser, FormParser])
+def update_ebook(request,id):
+    ebook=get_object_or_404(Ebook,id=id)
+
+    serializer=AdminEbookSerializer(ebook,data=request.data,partial=True)
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data,status=status.HTTP_200_OK)
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAdminUser])
+def delete_ebook(request, id):
+
+    ebook = get_object_or_404(Ebook, id=id)
+
+    ebook.delete()
+
+    return Response(
+        {'message': 'Ebook deleted successfully'},
+        status=status.HTTP_200_OK
+    )

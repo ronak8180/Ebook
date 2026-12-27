@@ -36,8 +36,6 @@ class EbookSerializer(serializers.ModelSerializer):
     def get_total_reviews(self, obj):
         return obj.reviews.count()
 
-
-
 '''
 Understand the new code
 1. SerializerMethodField() creates a custom field whose value comes from a Python method.
@@ -46,3 +44,26 @@ Understand the new code
 4. count() counts the total reviews.
 5. round(..., 1) keeps one decimal place.
 '''
+
+
+class AdminEbookSerializer(serializers.ModelSerializer):
+
+    pdf_file = serializers.FileField(
+        write_only=True,
+        required=False
+    )
+
+    class Meta:
+        model = Ebook
+        fields = [
+            'id',
+            'catogeory',
+            'title',
+            'description',
+            'author',
+            'price',
+            'pdf_file',
+            'thumbnail',
+            'is_active',
+        ]
+        read_only_fields = ['id']
